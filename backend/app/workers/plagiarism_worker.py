@@ -72,12 +72,18 @@ def _detect_plagiarism(exam_id: str) -> dict:
 	with SyncSessionLocal() as session:
 		try:
 			submissions_result = session.execute(
-				select(Submission).where(Submission.exam_id == exam_id, Submission.status == "evaluated")
+				select(Submission).where(
+					Submission.exam_id == exam_id,
+					Submission.status.in_(["evaluated", "completed"]),
+				)
 			)
 			submissions = submissions_result.scalars().all()
 
 			if len(submissions) < 2:
 				logger.info("Skipping plagiarism detection for exam %s: fewer than 2 evaluated submissions", exam_id)
+				for submission in submissions:
+					submission.status = "completed"
+				session.commit()
 				return {"status": "skipped", "exam_id": exam_id}
 
 			questions_result = session.execute(

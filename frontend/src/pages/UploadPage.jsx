@@ -4,20 +4,23 @@ import axiosInstance from "../api/axiosInstance";
 
 const statusSteps = [
 	"pending",
-	"ocr_processing",
-	"structuring",
-	"evaluating",
+	"ocr_done",
+	"structured",
+	"evaluated",
 	"completed",
 	"failed",
 ];
 
 const statusLabels = {
 	pending: "Pending",
+	ocr_done: "OCR Done",
+	structured: "Structured",
+	evaluated: "Evaluated",
+	completed: "Completed",
+	failed: "Failed",
 	ocr_processing: "OCR Processing",
 	structuring: "Structuring",
 	evaluating: "Evaluating",
-	completed: "Completed",
-	failed: "Failed",
 };
 
 const UploadPage = () => {
@@ -200,7 +203,7 @@ const UploadPage = () => {
 										<div className="font-medium">{stu.full_name} <span className="text-xs text-gray-400 ml-2">({stu.roll_number})</span></div>
 										{sub ? renderStatusTracker(sub.status) : <span className="text-xs text-gray-400">No upload</span>}
 									</div>
-									{sub && sub.status === "completed" && (
+									{sub && ["evaluated", "completed"].includes(sub.status) && (
 										<button
 											className="ml-2 text-blue-600 hover:underline text-xs"
 											onClick={() => navigate(`/exams/${examId}/results?student=${stu.id}`)}

@@ -76,13 +76,14 @@ async def get_exam_results(db, exam_id: UUID) -> Optional[ExamResultsSummary]:
 	completed_students = 0
 	total_percentage = 0.0
 	for submission in submissions:
-		if submission.status == "completed":
+		if submission.status in ("completed", "evaluated"):
 			sr = await get_student_result(db, submission.id)
 			if sr:
 				student_results.append(sr)
 				completed_students += 1
 				total_percentage += sr.percentage
-	average_percentage = (total_percentage / completed_students) if completed_students else 0.0
+	result_count = len(student_results)
+	average_percentage = (total_percentage / result_count) if result_count else 0.0
 	plagiarism_reports = await get_plagiarism_reports_for_exam(db, exam_id)
 	return ExamResultsSummary(
 		exam_id=exam.id,
